@@ -1,0 +1,37 @@
+services:
+  postgres-db:
+    image: postgres:16-alpine
+    container_name: urbanstyle_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: urbanstyle_db
+      POSTGRES_USER: urbanstyle
+      POSTGRES_PASSWORD: urbanstyle123
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U urbanstyle -d urbanstyle_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  backend:
+    build: .
+    container_name: urbanstyle_backend
+    restart: unless-stopped
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+    ports:
+      - "4040:4040"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/urbanstyle_db
+      SPRING_DATASOURCE_USERNAME: urbanstyle
+      SPRING_DATASOURCE_PASSWORD: urbanstyle123
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+
+volumes:
+  postgres_data:
