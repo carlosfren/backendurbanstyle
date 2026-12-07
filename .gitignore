@@ -1,0 +1,2 @@
+# Evita subir imágenes Docker exportadas (.tar) a GitHub (superan el límite de 100 MB)
+*.tar
